@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>安全能力 - 配置</title>
+  <style>
+    :root{
+      --bg:#f7f8fa;
+      --card:#ffffff;
+      --text:#1f2329;
+      --muted:#6b7380;
+      --border:#e6e8eb;
+      --primary:#2f6bff;
+      --success:#1bb55c;
+      --danger:#ff4d4f;
+      --shadow: 0 10px 30px rgba(31,35,41,.06);
+      --radius: 12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+      color:var(--text);
+      background: radial-gradient(ellipse at top, #ffffff 0%, var(--bg) 70%);
+    }
+
+    .topbar{
+      height:56px;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      padding:0 22px;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .tabs{
+      display:flex;
+      gap:18px;
+      font-size:14px;
+      color:var(--muted);
+    }
+    .tab{padding:10px 6px; cursor:default; position:relative;}
+    .tab.active{color:var(--primary); font-weight:600;}
+    .tab.active::after{
+      content:"";
+      position:absolute;
+      left:6px;
+      right:6px;
+      bottom:-12px;
+      height:3px;
+      border-radius:999px;
+      background:var(--primary);
+    }
+
+    .page{
+      max-width: 1120px;
+      margin: 22px auto 64px;
+      padding: 0 22px;
+    }
+
+    .page-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:20px;
+      font-weight:700;
+      margin: 18px 0 14px;
+    }
+    .title-bar{
+      width:4px;
+      height:18px;
+      border-radius:999px;
+      background:var(--primary);
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding: 8px 0;
+    }
+
+    .setting-row{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      padding: 18px 22px;
+      border-bottom:1px solid var(--border);
+      align-items:center;
+    }
+    .setting-row:last-child{border-bottom:none}
+
+    .row-title{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:16px;
+      font-weight:650;
+      line-height:1.2;
+      margin-bottom:6px;
+    }
+    .badge{
+      font-size:12px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid rgba(27,181,92,.25);
+      background: rgba(27,181,92,.10);
+      color:var(--success);
+      font-weight:600;
+    }
+    .sub{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.55;
+      max-width: 840px;
+    }
+
+    .right-actions{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 220px;
+      justify-content:flex-end;
+    }
+
+    .link-btn{
+      border:1px solid transparent;
+      background:transparent;
+      color:var(--primary);
+      font-size:14px;
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .link-btn:hover{background:#f2f6ff}
+
+    .toggle{
+      --w:54px;
+      --h:30px;
+      width:var(--w);
+      height:var(--h);
+      border-radius:999px;
+      background:#cfd5df;
+      position:relative;
+      cursor:pointer;
+      border:none;
+      outline:none;
+    }
+    .toggle::after{
+      content:"";
+      position:absolute;
+      top:3px;
+      left:3px;
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:#fff;
+      box-shadow: 0 6px 16px rgba(0,0,0,.12);
+      transition: transform .18s ease;
+    }
+    .toggle.on{background: rgba(47,107,255,.55);}
+    .toggle.on::after{transform: translateX(24px);}
+
+    .pill{
+      font-size:12px;
+      color:var(--muted);
+      background:#f3f4f6;
+      border:1px solid var(--border);
+      padding:4px 10px;
+      border-radius:999px;
+      white-space:nowrap;
+    }
+
+    .nested{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border:1px dashed var(--border);
+      border-radius: 12px;
+      background: #fafbfc;
+    }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 12px;
+      border-bottom: 1px solid #edf0f3;
+      align-items: center;
+    }
+    .kv:last-child{border-bottom:none}
+
+    .kv-left{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+
+    .kv-title{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size:14px;
+      font-weight:650;
+      color:#2b2f36;
+      line-height:1.2;
+      flex-wrap:wrap;
+    }
+
+    .kv-title code{font-weight:600; font-size:12px; color:#3b4250; background:#eef1f6; padding:2px 6px; border-radius:8px;}
+
+    .kv-desc{font-size:12.5px; color:var(--muted); line-height:1.55;}
+
+    .kv-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .muted{color:var(--muted)}
+    .ok{color:var(--success); font-weight:650;}
+    .warn{color: #b66a00; font-weight:650;}
+
+    /* Modal */
+    .backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.35);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .backdrop.show{display:flex;}
+
+    .modal{
+      width:min(720px, 100%);
+      background:#fff;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      box-shadow: 0 18px 60px rgba(0,0,0,.22);
+      overflow:hidden;
+    }
+
+    .modal-header{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .modal-title{font-size:15px; font-weight:750;}
+
+    .modal-body{padding: 14px 16px;}
+
+    .field{display:flex; flex-direction:column; gap:8px; margin-bottom: 12px;}
+    .label{font-size:12.5px; color:var(--muted)}
+    textarea,input{
+      width:100%;
+      border:1px solid var(--border);
+      border-radius: 12px;
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    textarea{min-height: 96px; resize: vertical;}
+    input:focus,textarea:focus{border-color: rgba(47,107,255,.55); box-shadow: 0 0 0 4px rgba(47,107,255,.10);}
+
+    .hint{font-size:12px; color:var(--muted); line-height:1.5}
+    .hint.danger{color: var(--danger)}
+
+    .modal-footer{
+      padding: 12px 16px;
+      border-top:1px solid var(--border);
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+    }
+
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .btn.primary{border-color: rgba(47,107,255,.25); background: var(--primary); color:#fff;}
+    .btn.primary:hover{filter:brightness(.98)}
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: rgba(31,35,41,.92);
+      color:#fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      display:none;
+      z-index: 60;
+      max-width: min(820px, calc(100% - 24px));
+      text-align:center;
+    }
+    .toast.show{display:block;}
+
+    .divider-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 14px 22px 6px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .divider-title .line{height:1px; background: var(--border); flex:1;}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" aria-label="tabs">
+      <div class="tab">应用信息</div>
+      <div class="tab">后端管理</div>
+      <div class="tab">访问控制</div>
+      <div class="tab active">安全能力</div>
+      <div class="tab">日志查询</div>
+      <div class="tab">流量控制</div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="page-title"><span class="title-bar"></span>安全功能配置</div>
+
+    <section class="card" aria-label="安全功能配置">
+      <!-- 原有 UI（参考截图风格） -->
+      <div class="setting-row">
+        <div>
+          <div class="row-title">强制HTTPS <span class="badge">启用</span></div>
+          <div class="sub">开启后自动将 http:// 请求 307 重定向到相应的 https:// 链接</div>
+        </div>
+        <div class="right-actions">
+          <button class="link-btn" type="button" data-action="edit" data-target="https">
+            编辑
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="row-title">身份透传</div>
+          <div class="sub">开启后AccessProxy 将向上游（upstream）透传用户身份，上游系统可以使用此身份实现业务逻辑、简化用户认证、session 维护和安全性加固的成本</div>
+        </div>
+        <div class="right-actions">
+          <button class="toggle" type="button" role="switch" aria-checked="false" data-toggle="id-pass"></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="row-title">安全防护JS <span class="badge">✓</span></div>
+          <div class="sub">开启后 AccessProxy 将在 HTML 响应中注入安全防护 JS，安全防护 JS 可以提供 Web 水印、浏览器漏洞提示等安全能力，提高应用安全防护能力</div>
+        </div>
+        <div class="right-actions">
+          <button class="toggle on" type="button" role="switch" aria-checked="true" data-toggle="sec-js"></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="row-title">水印内容 <span class="badge">明水印</span></div>
+          <div class="sub">开启后将自动为所有 HTML 页面注入Web水印。默认“明水印”，“暗水印”在深色背景时使用，系统自动注入水印时可申请改为“自建水印”</div>
+        </div>
+        <div class="right-actions">
+          <button class="link-btn" type="button" data-action="edit" data-target="watermark">编辑</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="row-title">浏览器漏洞提醒</div>
+          <div class="sub">开启后AccessProxy 检测到浏览器漏洞风险后，将进行风险提示并提供处置方案</div>
+        </div>
+        <div class="right-actions">
+          <button class="toggle on" type="button" role="switch" aria-checked="true" data-toggle="browser-warn"></button>
+        </div>
+      </div>
+
+      <div class="divider-title" aria-hidden="true"><span class="line"></span><span>新增模块</span><span class="line"></span></div>
+
+      <!-- 新增 UI：CORS 模块 -->
+      <div class="setting-row" id="cors-module">
+        <div>
+          <div class="row-title">跨域资源共享（CORS） <span class="pill" id="cors-status">关闭开关</span></div>
+          <div class="sub">开启后启用跨域资源共享配置，允许指定源的跨域请求访问当前服务</div>
+
+          <div class="nested" id="cors-panel" style="display:none" aria-label="CORS配置项">
+            <div class="kv" data-key="allow_origins">
+              <div class="kv-left">
+                <div class="kv-title">允许的源 <code>allow_origins</code> <span class="pill" data-value>未配置</span></div>
+                <div class="kv-desc">指定允许跨域请求的源列表（如https://example.com），多个源用逗号分隔；与“按正则匹配允许的源”二选一配置</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="allow_origins">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="allow_origins_by_regex">
+              <div class="kv-left">
+                <div class="kv-title">按正则匹配允许的源 <code>allow_origins_by_regex</code> <span class="pill" data-value>未配置</span></div>
+                <div class="kv-desc">通过正则表达式匹配允许的跨域请求源（如^https://.*\\.example\\.com$）；与“允许的源”二选一配置</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="allow_origins_by_regex">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="allow_credential">
+              <div class="kv-left">
+                <div class="kv-title">允许携带凭证 <code>allow_credential</code> <span class="pill" data-value>关闭开关</span></div>
+                <div class="kv-desc">是否允许跨域请求携带Cookie、HTTP认证等凭证；开启后，allow_origins不能配置为通配符*</div>
+              </div>
+              <div class="kv-right">
+                <button class="toggle" type="button" role="switch" aria-checked="false" data-toggle="allow_credential"></button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="allow_methods">
+              <div class="kv-left">
+                <div class="kv-title">允许的HTTP方法 <code>allow_methods</code> <span class="pill" data-value>未配置</span></div>
+                <div class="kv-desc">指定跨域请求允许的HTTP方法列表（如GET,POST,PUT），多个方法用逗号分隔</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="allow_methods">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="allow_headers">
+              <div class="kv-left">
+                <div class="kv-title">允许的请求头 <code>allow_headers</code> <span class="pill" data-value>未配置</span></div>
+                <div class="kv-desc">指定跨域请求允许携带的请求头列表（如Content-Type,Authorization），多个头用逗号分隔</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="allow_headers">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="expose_headers">
+              <div class="kv-left">
+                <div class="kv-title">暴露的响应头 <code>expose_headers</code> <span class="pill" data-value>未配置（可选）</span></div>
+                <div class="kv-desc">指定允许前端通过XMLHttpRequest获取的响应头列表（默认仅能获取简单响应头），多个头用逗号分隔</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="expose_headers">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="max_age">
+              <div class="kv-left">
+                <div class="kv-title">预检请求缓存时长 <code>max_age</code> <span class="pill" data-value>未配置（可选）</span></div>
+                <div class="kv-desc">指定跨域预检请求（OPTIONS）的结果缓存时长，单位为秒；配置后可减少预检请求次数</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="max_age">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="timing_allow_origins">
+              <div class="kv-left">
+                <div class="kv-title">允许读取性能计时的源 <code>timing_allow_origins</code> <span class="pill" data-value>未配置（可选）</span></div>
+                <div class="kv-desc">指定允许跨域请求读取当前资源性能计时数据的源列表；与“按正则匹配允许读取性能计时的源”二选一配置</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="timing_allow_origins">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="timing_allow_origins_by_regex">
+              <div class="kv-left">
+                <div class="kv-title">按正则匹配允许读取性能计时的源 <code>timing_allow_origins_by_regex</code> <span class="pill" data-value>未配置（可选）</span></div>
+                <div class="kv-desc">通过正则表达式匹配允许读取当前资源性能计时数据的源；与“允许读取性能计时的源”二选一配置</div>
+              </div>
+              <div class="kv-right">
+                <button class="link-btn" type="button" data-edit="timing_allow_origins_by_regex">编辑</button>
+              </div>
+            </div>
+
+            <div class="kv" data-key="vary_origin">
+              <div class="kv-left">
+                <div class="kv-title">启用Vary: Origin响应头 <code>Vary_Origin</code> <span class="pill" data-value>关闭开关（可选）</span></div>
+                <div class="kv-desc">开启后，响应头将添加 Vary: Origin，让缓存系统按请求源区分缓存版本，避免跨域缓存混淆</div>
+              </div>
+              <div class="kv-right">
+                <button class="toggle" type="button" role="switch" aria-checked="false" data-toggle="vary_origin"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-actions">
+          <button class="link-btn" type="button" id="cors-edit" style="display:none">编辑</button>
+          <button class="toggle" type="button" role="switch" aria-checked="false" id="cors-toggle"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="backdrop" id="backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">编辑</div>
+        <button class="btn" type="button" id="closeModal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" id="field-text" style="display:none;">
+          <div class="label" id="fieldLabel">值</div>
+          <textarea id="fieldValue" placeholder="请输入，多个值用逗号分隔"></textarea>
+          <div class="hint" id="fieldHint"></div>
+          <div class="hint danger" id="fieldError" style="display:none"></div>
+        </div>
+
+        <div class="field" id="field-number" style="display:none;">
+          <div class="label" id="numberLabel">值</div>
+          <input id="numberValue" type="number" min="0" placeholder="请输入数字" />
+          <div class="hint" id="numberHint"></div>
+          <div class="hint danger" id="numberError" style="display:none"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" type="button" id="clearValue">清空</button>
+        <button class="btn primary" type="button" id="saveValue">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * 轻量交互：
+     * - CORS 顶层开关：控制面板显隐 + 顶部“编辑”按钮显隐
+     * - 配置项编辑：弹窗输入并回显
+     * - 互斥校验：allow_origins vs allow_origins_by_regex；timing_allow_origins vs timing_allow_origins_by_regex
+     * - allow_credential 开启时禁止 allow_origins 为 *
+     */
+
+    const state = {
+      corsEnabled: false,
+      cors: {
+        allow_origins: "",
+        allow_origins_by_regex: "",
+        allow_credential: false,
+        allow_methods: "",
+        allow_headers: "",
+        expose_headers: "",
+        max_age: "",
+        timing_allow_origins: "",
+        timing_allow_origins_by_regex: "",
+        vary_origin: false,
+      },
+    };
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const els = {
+      corsToggle: $("#cors-toggle"),
+      corsEdit: $("#cors-edit"),
+      corsPanel: $("#cors-panel"),
+      corsStatus: $("#cors-status"),
+      backdrop: $("#backdrop"),
+      modalTitle: $("#modalTitle"),
+      closeModal: $("#closeModal"),
+      clearValue: $("#clearValue"),
+      saveValue: $("#saveValue"),
+      fieldText: $("#field-text"),
+      fieldNumber: $("#field-number"),
+      fieldLabel: $("#fieldLabel"),
+      fieldValue: $("#fieldValue"),
+      fieldHint: $("#fieldHint"),
+      fieldError: $("#fieldError"),
+      numberLabel: $("#numberLabel"),
+      numberValue: $("#numberValue"),
+      numberHint: $("#numberHint"),
+      numberError: $("#numberError"),
+      toast: $("#toast"),
+    };
+
+    let editingKey = null;
+
+    const meta = {
+      allow_origins: {
+        title: "允许的源（allow_origins）",
+        kind: "text",
+        placeholder: "https://example.com, https://a.example.com 或 *",
+        hint: "多个源用逗号分隔；与 allow_origins_by_regex 二选一。",
+      },
+      allow_origins_by_regex: {
+        title: "按正则匹配允许的源（allow_origins_by_regex）",
+        kind: "text",
+        placeholder: "^https://.*\\.example\\.com$",
+        hint: "填写正则表达式；与 allow_origins 二选一。",
+      },
+      allow_methods: {
+        title: "允许的HTTP方法（allow_methods）",
+        kind: "text",
+        placeholder: "GET, POST, PUT",
+        hint: "多个方法用逗号分隔。",
+      },
+      allow_headers: {
+        title: "允许的请求头（allow_headers）",
+        kind: "text",
+        placeholder: "Content-Type, Authorization",
+        hint: "多个头用逗号分隔。",
+      },
+      expose_headers: {
+        title: "暴露的响应头（expose_headers）",
+        kind: "text",
+        placeholder: "X-Request-Id, X-Trace-Id",
+        hint: "可选；多个头用逗号分隔。",
+        optional: true,
+      },
+      max_age: {
+        title: "预检请求缓存时长（max_age）",
+        kind: "number",
+        placeholder: "600",
+        hint: "可选；单位为秒。",
+        optional: true,
+      },
+      timing_allow_origins: {
+        title: "允许读取性能计时的源（timing_allow_origins）",
+        kind: "text",
+        placeholder: "https://example.com, https://a.example.com",
+        hint: "可选；与 timing_allow_origins_by_regex 二选一。",
+        optional: true,
+      },
+      timing_allow_origins_by_regex: {
+        title: "按正则匹配允许读取性能计时的源（timing_allow_origins_by_regex）",
+        kind: "text",
+        placeholder: "^https://.*\\.example\\.com$",
+        hint: "可选；与 timing_allow_origins 二选一。",
+        optional: true,
+      },
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast._t);
+      showToast._t = window.setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function setToggle(btn, on) {
+      btn.classList.toggle("on", !!on);
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+    }
+
+    function normalizeCommaList(val) {
+      return val
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean)
+        .join(", ");
+    }
+
+    function isConfiguredString(key) {
+      const v = state.cors[key];
+      return typeof v === "string" && v.trim().length > 0;
+    }
+
+    function renderCors() {
+      // 顶层
+      setToggle(els.corsToggle, state.corsEnabled);
+      els.corsPanel.style.display = state.corsEnabled ? "block" : "none";
+      els.corsEdit.style.display = state.corsEnabled ? "inline-flex" : "none";
+      els.corsStatus.textContent = state.corsEnabled ? "开启" : "关闭开关";
+      els.corsStatus.className = "pill " + (state.corsEnabled ? "ok" : "muted");
+
+      // 配置项回显
+      $$("#cors-panel .kv").forEach(kv => {
+        const key = kv.dataset.key;
+        const pill = $("[data-value]", kv);
+        if (!pill) return;
+
+        if (key === "allow_credential") {
+          pill.textContent = state.cors.allow_credential ? "开启" : "关闭开关";
+          pill.className = "pill " + (state.cors.allow_credential ? "ok" : "muted");
+          const t = $("[data-toggle=allow_credential]", kv);
+          if (t) setToggle(t, state.cors.allow_credential);
+          return;
+        }
+        if (key === "vary_origin") {
+          pill.textContent = state.cors.vary_origin ? "开启" : "关闭开关（可选）";
+          pill.className = "pill " + (state.cors.vary_origin ? "ok" : "muted");
+          const t = $("[data-toggle=vary_origin]", kv);
+          if (t) setToggle(t, state.cors.vary_origin);
+          return;
+        }
+
+        const configured = isConfiguredString(key);
+        if (!configured) {
+          // 保留原文案（未配置/未配置（可选））
+          return;
+        }
+
+        pill.textContent = "已配置";
+        pill.className = "pill ok";
+      });
+    }
+
+    function openModalForKey(key) {
+      editingKey = key;
+      const m = meta[key];
+      if (!m) return;
+
+      els.modalTitle.textContent = "编辑：" + m.title;
+      els.fieldError.style.display = "none";
+      els.numberError.style.display = "none";
+
+      if (m.kind === "number") {
+        els.fieldText.style.display = "none";
+        els.fieldNumber.style.display = "block";
+        els.numberLabel.textContent = "值";
+        els.numberHint.textContent = m.hint || "";
+        els.numberValue.placeholder = m.placeholder || "";
+        els.numberValue.value = state.cors[key] || "";
+      } else {
+        els.fieldNumber.style.display = "none";
+        els.fieldText.style.display = "block";
+        els.fieldLabel.textContent = "值";
+        els.fieldHint.textContent = m.hint || "";
+        els.fieldValue.placeholder = m.placeholder || "";
+        els.fieldValue.value = state.cors[key] || "";
+      }
+
+      els.backdrop.classList.add("show");
+      els.backdrop.setAttribute("aria-hidden", "false");
+      window.setTimeout(() => {
+        if (m.kind === "number") els.numberValue.focus();
+        else els.fieldValue.focus();
+      }, 0);
+    }
+
+    function closeModal() {
+      editingKey = null;
+      els.backdrop.classList.remove("show");
+      els.backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function validateAndSave(key, rawVal) {
+      // 统一整理
+      let val = rawVal;
+      if (typeof val === "string") val = val.trim();
+
+      const showErr = (msg) => {
+        if (meta[key]?.kind === "number") {
+          els.numberError.textContent = msg;
+          els.numberError.style.display = "block";
+        } else {
+          els.fieldError.textContent = msg;
+          els.fieldError.style.display = "block";
+        }
+      };
+
+      const clearErr = () => {
+        els.fieldError.style.display = "none";
+        els.numberError.style.display = "none";
+      };
+
+      clearErr();
+
+      // 互斥：allow_origins vs allow_origins_by_regex
+      if (key === "allow_origins" && val) {
+        if (state.cors.allow_origins_by_regex) {
+          showErr("已配置 allow_origins_by_regex，请先清空后再配置 allow_origins（两者二选一）。");
+          return false;
+        }
+        const normalized = val === "*" ? "*" : normalizeCommaList(val);
+        if (state.cors.allow_credential && normalized === "*") {
+          showErr("allow_credential 开启时，不允许 allow_origins 配置为通配符 *。");
+          return false;
+        }
+        state.cors.allow_origins = normalized;
+        return true;
+      }
+
+      if (key === "allow_origins_by_regex" && val) {
+        if (state.cors.allow_origins) {
+          showErr("已配置 allow_origins，请先清空后再配置 allow_origins_by_regex（两者二选一）。");
+          return false;
+        }
+        state.cors.allow_origins_by_regex = val;
+        return true;
+      }
+
+      // 互斥：timing_allow_origins vs timing_allow_origins_by_regex
+      if (key === "timing_allow_origins" && val) {
+        if (state.cors.timing_allow_origins_by_regex) {
+          showErr("已配置 timing_allow_origins_by_regex，请先清空后再配置 timing_allow_origins（两者二选一）。");
+          return false;
+        }
+        state.cors.timing_allow_origins = normalizeCommaList(val);
+        return true;
+      }
+
+      if (key === "timing_allow_origins_by_regex" && val) {
+        if (state.cors.timing_allow_origins) {
+          showErr("已配置 timing_allow_origins，请先清空后再配置 timing_allow_origins_by_regex（两者二选一）。");
+          return false;
+        }
+        state.cors.timing_allow_origins_by_regex = val;
+        return true;
+      }
+
+      if (key === "allow_methods" && val) {
+        state.cors.allow_methods = normalizeCommaList(val).toUpperCase();
+        return true;
+      }
+
+      if (key === "allow_headers" && val) {
+        state.cors.allow_headers = normalizeCommaList(val);
+        return true;
+      }
+
+      if (key === "expose_headers") {
+        state.cors.expose_headers = val ? normalizeCommaList(val) : "";
+        return true;
+      }
+
+      if (key === "max_age") {
+        if (val === "") {
+          state.cors.max_age = "";
+          return true;
+        }
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0) {
+          showErr("max_age 需要是大于等于 0 的数字（单位：秒）。");
+          return false;
+        }
+        state.cors.max_age = String(Math.floor(n));
+        return true;
+      }
+
+      // 默认：允许清空
+      state.cors[key] = val || "";
+      return true;
+    }
+
+    function clearKey(key) {
+      if (key === "allow_origins") state.cors.allow_origins = "";
+      else if (key === "allow_origins_by_regex") state.cors.allow_origins_by_regex = "";
+      else if (key === "timing_allow_origins") state.cors.timing_allow_origins = "";
+      else if (key === "timing_allow_origins_by_regex") state.cors.timing_allow_origins_by_regex = "";
+      else if (key === "allow_methods") state.cors.allow_methods = "";
+      else if (key === "allow_headers") state.cors.allow_headers = "";
+      else if (key === "expose_headers") state.cors.expose_headers = "";
+      else if (key === "max_age") state.cors.max_age = "";
+      renderCors();
+      showToast("已清空配置：" + key);
+    }
+
+    // 顶层开关
+    els.corsToggle.addEventListener("click", () => {
+      state.corsEnabled = !state.corsEnabled;
+      renderCors();
+      showToast(state.corsEnabled ? "CORS 已开启" : "CORS 已关闭");
+    });
+
+    // 顶部编辑（快捷滚动到配置区）
+    els.corsEdit.addEventListener("click", () => {
+      const top = els.corsPanel.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top, behavior: "smooth" });
+      showToast("请在下方逐项配置 CORS");
+    });
+
+    // 配置项编辑按钮
+    document.addEventListener("click", (e) => {
+      const t = e.target;
+      if (!(t instanceof Element)) return;
+
+      const key = t.getAttribute("data-edit");
+      if (key) {
+        if (!state.corsEnabled) {
+          showToast("请先开启 CORS 开关");
+          return;
+        }
+        openModalForKey(key);
+        return;
+      }
+
+      const toggleKey = t.getAttribute("data-toggle");
+      if (toggleKey === "allow_credential") {
+        if (!state.corsEnabled) {
+          showToast("请先开启 CORS 开关");
+          return;
+        }
+        const next = !state.cors.allow_credential;
+        if (next && state.cors.allow_origins === "*") {
+          showToast("allow_origins 为 * 时不允许开启 allow_credential，请先修改 allow_origins。");
+          return;
+        }
+        state.cors.allow_credential = next;
+        renderCors();
+        showToast(next ? "已开启：允许携带凭证" : "已关闭：允许携带凭证");
+        return;
+      }
+
+      if (toggleKey === "vary_origin") {
+        if (!state.corsEnabled) {
+          showToast("请先开启 CORS 开关");
+          return;
+        }
+        state.cors.vary_origin = !state.cors.vary_origin;
+        renderCors();
+        showToast(state.cors.vary_origin ? "已开启：Vary: Origin" : "已关闭：Vary: Origin");
+        return;
+      }
+
+      // 其他“原有UI”里的 toggle 简单演示
+      if (toggleKey && !["allow_credential", "vary_origin"].includes(toggleKey)) {
+        t.classList.toggle("on");
+        const on = t.classList.contains("on");
+        t.setAttribute("aria-checked", on ? "true" : "false");
+        showToast(on ? "已开启" : "已关闭");
+      }
+    });
+
+    // Modal 行为
+    els.closeModal.addEventListener("click", closeModal);
+    els.backdrop.addEventListener("click", (e) => {
+      if (e.target === els.backdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && els.backdrop.classList.contains("show")) closeModal();
+    });
+
+    els.clearValue.addEventListener("click", () => {
+      if (!editingKey) return;
+      // 直接清空当前 key
+      clearKey(editingKey);
+      // 同步输入框
+      if (meta[editingKey]?.kind === "number") els.numberValue.value = "";
+      else els.fieldValue.value = "";
+    });
+
+    els.saveValue.addEventListener("click", () => {
+      if (!editingKey) return;
+      const m = meta[editingKey];
+      const raw = m.kind === "number" ? els.numberValue.value : els.fieldValue.value;
+      const ok = validateAndSave(editingKey, raw);
+      if (!ok) return;
+      renderCors();
+      closeModal();
+      showToast("已保存：" + editingKey);
+    });
+
+    // 初始化
+    renderCors();
+  </script>
+</body>
+</html>
